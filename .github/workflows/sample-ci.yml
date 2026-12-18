@@ -1,0 +1,19 @@
+name: Sample service CI
+on:
+  push:
+    branches: [main, 'nightguard-seed/**', 'nightguard/repair-**']
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  sample-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.12.0
+      - run: node --test --test-reporter=tap sample-app/test/*.test.ts

@@ -1,0 +1,35 @@
+name: NightGuard quality
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.12.0
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - name: Contracts and recovery drills with coverage
+        run: |
+          mkdir -p coverage
+          node --experimental-test-coverage --test --test-reporter=tap --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info tests/*.test.ts sample-app/test/*.test.ts
+      - name: Scan main and wait for its configured gate
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
+          SONAR_ORGANIZATION: ${{ vars.SONAR_ORGANIZATION }}
+        run: |
+          test -n "$SONAR_TOKEN" && test -n "$SONAR_PROJECT_KEY" && test -n "$SONAR_ORGANIZATION"
+          ./node_modules/.bin/sonar-scanner-npm -Dsonar.host.url=https://sonarcloud.io -Dsonar.organization="$SONAR_ORGANIZATION" -Dsonar.projectKey="$SONAR_PROJECT_KEY" -Dsonar.sources=src,web,scripts,sample-app/src -Dsonar.tests=tests,sample-app/test -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info -Dsonar.scm.revision="$GITHUB_SHA" -Dsonar.qualitygate.wait=true
