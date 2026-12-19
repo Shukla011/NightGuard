@@ -17,10 +17,13 @@
     "seed": "node scripts/seed.ts",
     "sample:test": "node --test sample-app/test/*.test.ts",
     "test": "node --test tests/*.test.ts",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "tirion:check": "node scripts/tirion-check.ts"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.5.0",
+    "@future-agi/omega-memory": "1.5.0",
+    "@future-agi/omega-sdk": "1.5.0",
     "@sonar/scan": "5.1.0",
     "typescript": "5.9.3"
   },
