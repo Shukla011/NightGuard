@@ -1,0 +1,15 @@
+{
+  "session_id": "sess_bc1bcd5c52eddeec",
+  "provider": "openai_codex",
+  "effective_model": "gpt-6.3-astra",
+  "outcome": {
+    "status": "completed"
+  },
+  "exit_code": 0,
+  "started": "2026-12-20T08:54:53.973006+00:00",
+  "finished": "2026-12-20T08:56:13.075609+00:00",
+  "exitCode": 0,
+  "generatedSourceSha256": "bf985ad255af1616c0ab656e601289d7beae7f03ef102841ae8894bd6d37a284",
+  "integratedSourceSha256": "89c503123dbb1d32e121cac254be5aec608e743fb9ad9d0c3d811bb66b28194f",
+  "integration": "Tirion authored the evidence reader. Codex reviewed the implementation, simplified bounded file reads, excluded shift events from the job tally, formatted the source and added unit tests."
+}

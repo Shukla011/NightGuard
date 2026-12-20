@@ -16,6 +16,8 @@ The lookup worker received SIGKILL after GitHub accepted draft #1. On restart, O
 
 The first two repairs ran during commissioning. The account label repair ran during the separate six-hour shift. Each receipt records the candidate SHA, gate, analysis ID and pull request. [Repair receipts](evidence/live/verified-repairs.json) · [Main analysis](https://sonarcloud.io/dashboard?id=Shukla011_NightGuard)
 
+SonarQube recorded two vulnerabilities, three bugs and two code smells on the December 19 main revision. After the defensive fixes, its December 20 scan of `7a75376` recorded zero in all three categories. Both revisions passed the configured gate. [Comparison by revision](evidence/live/main-scan-comparison.json)
+
 ## Start here
 
 Node 24.12+ and Git are sufficient for the local rehearsal. From this directory:
@@ -124,6 +126,8 @@ The worker polls every five minutes and continues monitoring between repairs. It
 | `runs/drills/<point-id>/` | Separate crash and resume logs and checked results |
 
 Use `npm run report -- --live` to print the latest live report. Review all evidence before publishing a selected copy. Raw state and local credentials are excluded from Git.
+
+Use `node scripts/verify-shift.ts <exported-shift-folder>` to independently check an exported `summary.json` and `events.jsonl`. The reader reconciles the clocks, poll counts, heartbeat intervals and verified repairs. Its two-minute heartbeat threshold is a local diagnostic. A short commissioning run reports its actual duration and exits with status 1. Tirion authored the reader, and its development receipt records the generated and integrated source digests. [Tirion session](evidence/build/shift-verifier.json)
 
 ## Dashboard API
 

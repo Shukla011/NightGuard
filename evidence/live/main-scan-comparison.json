@@ -1,0 +1,30 @@
+{
+  "project": "Shukla011_NightGuard",
+  "dashboard": "https://sonarcloud.io/dashboard?id=Shukla011_NightGuard",
+  "scans": [
+    {
+      "revision": "6eeb5087e1effe93491c6642726730ee22b0fd72",
+      "analysisId": "d7c0d5c0-9d08-47cb-8a37-c211612c7466",
+      "analyzedAt": "2026-12-19T09:03:59+0000",
+      "gate": "OK",
+      "counts": {
+        "violations": "7",
+        "vulnerabilities": "2",
+        "bugs": "3",
+        "code_smells": "2"
+      }
+    },
+    {
+      "revision": "7a7537694af047503da7194647f1eb90860d1b54",
+      "analysisId": "5d28b7cf-dea7-483b-9663-37212b436832",
+      "analyzedAt": "2026-12-20T08:56:50+0000",
+      "gate": "OK",
+      "counts": {
+        "violations": "0",
+        "vulnerabilities": "0",
+        "bugs": "0",
+        "code_smells": "0"
+      }
+    }
+  ]
+}
