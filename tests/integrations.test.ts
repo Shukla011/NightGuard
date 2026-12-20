@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { config, now, type Job } from '../src/config.ts';
 import { Store } from '../src/storage/store.ts';
 import { scan } from '../src/integrations/sonar.ts';
+import { report, morningMarkdown } from '../src/reporting/report.ts';
 import { pollGitHub, publish } from '../src/integrations/github.ts';
 const response = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 const sha = 'a'.repeat(40),
@@ -47,6 +48,31 @@ function setup(t: import('node:test').TestContext) {
   });
   return { cfg, s, j };
 }
+test('handover attributes measured model sessions to their shift', (t) => {
+  const { s, j } = setup(t);
+  const time = now();
+  s.shift({ id: 'test-shift', start: time, last: time, polls: 1, errors: 0, elapsedMs: 0 });
+  const receipt = {
+    usage: { session: { input_tokens: 40, output_tokens: 12, estimated_usd_micros: 4500 } },
+  };
+  s.json(j.id, 'tirion-1.json', receipt);
+  s.json(j.id, 'tirion-2.json', receipt);
+  s.db
+    .prepare('UPDATE artifacts SET at=? WHERE name=?')
+    .run('2000-01-01T00:00:00.000Z', 'tirion-1.json');
+  const r = report(s);
+  assert.deepEqual(r.modelUsage, {
+    sessions: 1,
+    inputTokens: 40,
+    outputTokens: 12,
+    estimatedUsd: 0.0045,
+  });
+  assert.match(morningMarkdown(r), /40 input tokens and 12 output tokens/);
+  s.json(j.id, 'tirion-2.json', { usage: { session: { input_tokens: 40, output_tokens: 12 } } });
+  assert.equal(report(s).modelUsage?.estimatedUsd, null);
+  s.json(j.id, 'tirion-2.json', { usage: null });
+  assert.equal(report(s).modelUsage, null);
+});
 test('candidate gate must match the CE task, project, analysis and exact revision', async (t) => {
   const { cfg, s, j } = setup(t);
   s.json(j.id, 'sonar-task-' + candidate + '.json', { task: 'task1' });

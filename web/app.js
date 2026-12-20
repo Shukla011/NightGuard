@@ -484,7 +484,11 @@ drawer.addEventListener('close', () => {
 window.addEventListener('hashchange', render);
 try {
   await load();
-  const events = new EventSource('/api/events?after=' + (data.events[0]?.seq || 0));
+  const eventUrl = new URL('/api/events', window.location.origin);
+  const cursor = Number(data.events[0]?.seq);
+  if (Number.isSafeInteger(cursor) && cursor > 0)
+    eventUrl.searchParams.set('after', String(cursor));
+  const events = new EventSource(eventUrl);
   let timer;
   events.onmessage = () => {
     clearTimeout(timer);

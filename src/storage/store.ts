@@ -1,8 +1,23 @@
 import { DatabaseSync } from 'node:sqlite';
-import { mkdirSync, readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { type Job, type Config, now } from '../config.ts';
 import { atomic, hash, redact } from '../safety/runtime.ts';
+function artifactPath(root: string, id: string, name: string): string {
+  if (typeof id !== 'string' || !/^ng-[a-f0-9]{12}$/.test(id)) {
+    throw new Error('Invalid job ID: expected ng- followed by 12 lowercase hex characters');
+  }
+  if (typeof name !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(name)) {
+    throw new Error('Invalid artifact filename');
+  }
+  const job = resolve(root, id);
+  const file = resolve(job, name);
+  if (dirname(file) !== job) {
+    throw new Error('Artifact path escapes the job directory');
+  }
+  return file;
+}
+
 export class Store {
   cfg: Config;
   db: DatabaseSync;
@@ -94,9 +109,8 @@ export class Store {
     this.db.prepare('INSERT OR REPLACE INTO effects VALUES (?,?,?)').run(key, status, ref);
   }
   artifact(id: string, name: string, body: string) {
-    if (!/^[a-zA-Z0-9._-]+$/.test(name)) throw Error('Invalid artifact name');
     const clean = redact(body),
-      path = join(this.cfg.runs, id, name);
+      path = artifactPath(this.cfg.runs, id, name);
     atomic(path, clean);
     this.db
       .prepare('INSERT OR REPLACE INTO artifacts VALUES (?,?,?,?)')
@@ -114,7 +128,7 @@ export class Store {
   read(id: string, name: string) {
     const r = this.db.prepare('SELECT digest FROM artifacts WHERE job=? AND name=?').get(id, name);
     if (!r) throw Error('Unknown artifact');
-    const body = readFileSync(join(this.cfg.runs, id, name), 'utf8');
+    const body = readFileSync(artifactPath(this.cfg.runs, id, name), 'utf8');
     if (hash(body) !== r.digest) throw Error('Artifact integrity check failed');
     return body;
   }

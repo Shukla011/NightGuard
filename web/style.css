@@ -149,7 +149,7 @@ aside {
   border-radius: 6px;
   width: 30px;
   height: 30px;
-  font: 20px Georgia;
+  font: 20px Georgia, serif;
   color: var(--muted);
 }
 .shell {

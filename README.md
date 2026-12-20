@@ -2,6 +2,20 @@
 
 NightGuard turns a failed TypeScript CI run into a reproducible diagnosis, a bounded repair and a draft pull request with commit-specific evidence. A maintainer decides whether to merge.
 
+## Live repairs
+
+The public sample repository has three deliberately introduced regressions. GitHub ran its normal test workflow on each seed branch. NightGuard reproduced each failure, asked Tirion for a patch, ran the preserved tests in Docker and checked the candidate commit with SonarQube Cloud before opening a draft.
+
+| Controlled failure | Failed GitHub run | Verified repair |
+| --- | --- | --- |
+| Missing account lookup | [Actions log](https://github.com/Shukla011/NightGuard/actions/runs/50468324242) | [Draft #1](https://github.com/Shukla011/NightGuard/pull/1) |
+| Pagination boundary | [Actions log](https://github.com/Shukla011/NightGuard/actions/runs/50603686351) | [Draft #2](https://github.com/Shukla011/NightGuard/pull/2) |
+| Account label normalization | [Actions log](https://github.com/Shukla011/NightGuard/actions/runs/50603924795) | [Draft #3](https://github.com/Shukla011/NightGuard/pull/3) |
+
+The lookup worker received SIGKILL after GitHub accepted draft #1. On restart, Omega resumed the checkpoint, found the existing draft and acknowledged it. The baseline digest and draft number matched across both observations. [Before restart](evidence/live/crash-before-restart.json) · [After restart](evidence/live/crash-after-restart.json)
+
+The first two repairs ran during commissioning. The account label repair ran during the separate six-hour shift. Each receipt records the candidate SHA, gate, analysis ID and pull request. [Repair receipts](evidence/live/verified-repairs.json) · [Main analysis](https://sonarcloud.io/dashboard?id=Shukla011_NightGuard)
+
 ## Start here
 
 Node 24.12+ and Git are sufficient for the local rehearsal. From this directory:
@@ -20,7 +34,7 @@ The rehearsal runs real Git operations, TypeScript tests, Omega checkpoints and 
 
 1. Register for Night Shift and complete the organizer's Omega star requirement. Review the [event checklist](https://www.wemakedevs.org/hackathons/nightshift) and [rules](https://www.wemakedevs.org/hackathons/nightshift/rules).
 2. **Configure Tirion first.** On the original Mac the signed CLI is installed at `.tools/bin/tirion`. Run `.tools/bin/tirion auth login --setup`, choose your provider and model, then run `.tools/bin/tirion --prompt 'Reply with tirion-ok'`. On another machine, install the CLI using the [official installer](https://www.tirioncode.com/reference/getting-started/install/). The worker accepts `TIRION_BIN` or a `tirion` on PATH. A stored provider profile works without a key in this repository. For environment-based OpenAI credentials, select `TIRION_OPENAI_KEY` as the profile's credential source.
-3. NightGuard's initial scaffold was authored with Codex. Tirion generated the independent publication validator that checks regression evidence, candidate identity, project identity and gate status immediately before publication. Its prompt, actual session receipt and source digest are in [the build evidence](evidence/build/publication.json). Retain genuine Tirion sessions and commits for subsequent development and disclose tool use in the submission.
+3. NightGuard's initial scaffold was authored with Codex. Tirion generated the independent publication validator that checks regression evidence, candidate identity, project identity and gate status immediately before publication. Its prompt, actual session receipt and source digest are in [the build evidence](evidence/build/publication.json). Tirion also drafted the artifact-path validator and credential-redaction changes. Codex integrated the validator and revised the field parser. [Hardening session](evidence/build/hardening.json)
 4. Create an **empty public GitHub repository** under an account you control. Push this project to `main`. Enable Actions. Protect `main` with required reviews and the quality check. Make a fine-grained token restricted to this repo with Actions read, Contents read/write and Pull requests read/write. The worker writes repair branches and drafts.
 5. Import the repo into [SonarQube Cloud](https://sonarcloud.io/), select the event's required quality gate, and select CI-based scanning. Set GitHub Actions repository variables `SONAR_ORGANIZATION` and `SONAR_PROJECT_KEY`, and the Actions secret `SONAR_TOKEN`. Run the **NightGuard quality** workflow on a push to main and check its analysis link and gate. This implementation targets sonarcloud.io. If your plan supports candidate branch analysis, use the linked project. Otherwise provision a separate, authorized candidate project under the same organization and gate, with its own main analysis enabled. Specify its key locally. Confirm support by completing an actual candidate scan.
 6. Copy `.env.example` to `.env` and fill in the repository slug, GitHub token, Sonar organization, project keys and local Sonar analysis token. Keep these values on your machine or in the intended secret store. On macOS start Docker Desktop. Pull the test image once.

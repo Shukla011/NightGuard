@@ -1,0 +1,47 @@
+[
+  {
+    "job": "ng-f5d86cec232c",
+    "case": "Missing account lookup",
+    "source": "controlled regression on a public seed branch",
+    "failedWorkflow": "https://github.com/Shukla011/NightGuard/actions/runs/50468324242",
+    "baseSha": "d508be3e9a847c34b77ba9b4a4c5ca3059e79892",
+    "candidateSha": "11f247efbaa89d5f40dc7339cdacdf38b02e6734",
+    "attempt": 1,
+    "passingTests": 6,
+    "sonarProject": "Shukla011_NightGuard-candidates",
+    "sonarAnalysis": "60954a18-07aa-46c1-a22a-88c771cad064",
+    "sonarTask": "AaKSo0QaThlwnxbdTiBQ",
+    "sonarGate": "OK",
+    "draft": "https://github.com/Shukla011/NightGuard/pull/1"
+  },
+  {
+    "job": "ng-e9c0155e437b",
+    "case": "Pagination boundary",
+    "source": "controlled regression on a public seed branch",
+    "failedWorkflow": "https://github.com/Shukla011/NightGuard/actions/runs/50603686351",
+    "baseSha": "baab9e8af735d20400d51b8c2ce523ef83357071",
+    "candidateSha": "8807d2687dc0b49c980eeb7d91eb6cfa47b7cb70",
+    "attempt": 1,
+    "passingTests": 6,
+    "sonarProject": "Shukla011_NightGuard-candidates",
+    "sonarAnalysis": "f9b52fe5-0b55-4c2e-b236-d190a4e0a7e4",
+    "sonarTask": "AaKSpK29shJW-WC6v6Zr",
+    "sonarGate": "OK",
+    "draft": "https://github.com/Shukla011/NightGuard/pull/2"
+  },
+  {
+    "job": "ng-dd604c88ebac",
+    "case": "Account label contract",
+    "source": "controlled regression on a public seed branch",
+    "failedWorkflow": "https://github.com/Shukla011/NightGuard/actions/runs/50603924795",
+    "baseSha": "abba270de3e0fd3442355520c0827df6ba8baa84",
+    "candidateSha": "589d7e5b763bc59a533f57fd7d6537f8dee81a17",
+    "attempt": 1,
+    "passingTests": 6,
+    "sonarProject": "Shukla011_NightGuard-candidates",
+    "sonarAnalysis": "723c89af-70de-4562-9cba-8fc555edc125",
+    "sonarTask": "AaKSpaX9WjjalCENH3in",
+    "sonarGate": "OK",
+    "draft": "https://github.com/Shukla011/NightGuard/pull/3"
+  }
+]

@@ -15,13 +15,40 @@ export function redact(value: string) {
     if (secret && secret.length >= 6 && /token|secret|password|api.?key|credential/i.test(name))
       text = text.replaceAll(secret, '[REDACTED]');
   }
-  return text
-    .replace(/\b(?:gh[pousr]_|github_pat_|sk-|squ_|sqa_|sqp_)[\w-]{8,}/g, '[REDACTED]')
+  const mask = '[REDACTED]';
+  text = text
+    .replace(/\b(?:gh[pousr]_|github_pat_|sk-|squ_|sqa_|sqp_)[\w-]{8,}/g, mask)
+    .replace(/(https?:\/\/)([^\s/?#<>"']+)/gi, (match, scheme: string, authority: string) => {
+      const at = authority.lastIndexOf('@');
+      return at < 0 ? match : scheme + mask + authority.slice(at);
+    })
     .replace(
-      /((?:authorization\s*:\s*(?:bearer|basic)|(?:[\w-]*(?:token|password|secret|api[_-]?key))\s*[:=])\s*)[^\s,;]+/gi,
-      '$1[REDACTED]',
-    )
-    .replace(/(https?:\/\/)[^\s/@]+:[^\s/@]+@/g, '$1[REDACTED]@');
+      /(\bauthorization["']?[ \t]*[:=][ \t]*["']?(?:basic|bearer)[ \t]+)[^\s,;"']+/gi,
+      '$1' + mask,
+    );
+
+  const fields = /(?<![\w-])([\w-]+)["']?[ \t]*[:=][ \t]*/g;
+  const parts: string[] = [];
+  let copied = 0;
+  for (let field = fields.exec(text); field; field = fields.exec(text)) {
+    if (!/(?:token|password|secret|api[_-]?key)$/i.test(field[1])) continue;
+    const start = fields.lastIndex;
+    const quote = text[start] === '"' || text[start] === "'" ? text[start] : '';
+    let end = start + quote.length;
+    while (end < text.length) {
+      const c = text[end];
+      if (quote) {
+        if (c === quote || c === '\n' || c === '\r') break;
+        if (c === '\\' && end + 1 < text.length) end++;
+      } else if (/[\s,;&"']/.test(c)) break;
+      end++;
+    }
+    if (end === start) continue;
+    parts.push(text.slice(copied, start), quote, mask);
+    copied = end;
+    fields.lastIndex = end;
+  }
+  return parts.join('') + text.slice(copied);
 }
 export function atomic(path: string, body: string) {
   mkdirSync(dirname(path), { recursive: true, mode: 0o700 });

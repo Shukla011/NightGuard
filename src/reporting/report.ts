@@ -58,6 +58,39 @@ export function certificateMarkdown(c: ReturnType<typeof inspection>) {
     '',
   ].join('\n');
 }
+function recordedModelUsage(s: Store, start: string, end: string) {
+  const rows = s.db
+    .prepare(
+      "SELECT job, name FROM artifacts WHERE name GLOB 'tirion-[1-3].json' AND at BETWEEN ? AND ?",
+    )
+    .all(start, end);
+  if (!rows.length) return null;
+  let inputTokens = 0,
+    outputTokens = 0,
+    estimatedMicros = 0,
+    pricedSessions = 0;
+  for (const { job, name } of rows) {
+    const session = JSON.parse(s.read(String(job), String(name))).usage?.session;
+    if (
+      ![session?.input_tokens, session?.output_tokens].every(
+        (n) => Number.isSafeInteger(n) && n >= 0,
+      )
+    )
+      return null;
+    inputTokens += session.input_tokens;
+    outputTokens += session.output_tokens;
+    if (Number.isSafeInteger(session.estimated_usd_micros) && session.estimated_usd_micros >= 0) {
+      pricedSessions++;
+      estimatedMicros += session.estimated_usd_micros;
+    }
+  }
+  return {
+    sessions: rows.length,
+    inputTokens,
+    outputTokens,
+    estimatedUsd: pricedSessions === rows.length ? estimatedMicros / 1_000_000 : null,
+  };
+}
 export function report(s: Store) {
   const shift = s.shifts()[0];
   const all = s.list();
@@ -91,6 +124,9 @@ export function report(s: Store) {
         j.reason || (j.pr ? 'Review the draft and its certificate' : 'Inspect the pending work'),
     })),
     modelCost: null,
+    modelUsage: shift
+      ? recordedModelUsage(s, shift.start, shift.end || new Date().toISOString())
+      : null,
     durationMs: shift?.elapsedMs || 0,
     jobs: jobs.map((j) => j.id),
   };
@@ -122,7 +158,25 @@ export function morningMarkdown(r: ReturnType<typeof report>) {
     '',
     ...r.drafts.map((d) => '- ' + d.job + ' · ' + d.ref),
     '',
-    'Model cost: unreported.',
+    ...(r.modelUsage
+      ? [
+          'Tirion recorded ' +
+            r.modelUsage.sessions +
+            ' model session(s), ' +
+            r.modelUsage.inputTokens +
+            ' input tokens and ' +
+            r.modelUsage.outputTokens +
+            ' output tokens.',
+          ...(r.modelUsage.estimatedUsd === null
+            ? []
+            : [
+                'Tirion estimated an equivalent usage cost of US$' +
+                  r.modelUsage.estimatedUsd.toFixed(4) +
+                  '.',
+              ]),
+        ]
+      : []),
+    'Actual billed cost is unavailable.',
     '',
   ].join('\n');
 }

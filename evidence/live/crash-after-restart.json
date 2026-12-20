@@ -1,0 +1,91 @@
+{
+  "recordedAt": "2026-12-20T08:49:36.033394+00:00",
+  "job": "ng-f5d86cec232c",
+  "stage": "REPORTED",
+  "journal": "confirmed",
+  "baselineExecutions": 1,
+  "baselineSha256": "6fa1143c799fe65832d7f3786935a0006d5789914e9355dc540fde80c4f3acb2",
+  "recoveries": 1,
+  "pullRequests": [
+    {
+      "headRefOid": "11f247efbaa89d5f40dc7339cdacdf38b02e6734",
+      "isDraft": true,
+      "number": 1,
+      "url": "https://github.com/Shukla011/NightGuard/pull/1"
+    }
+  ],
+  "events": [
+    {
+      "sequence": 2,
+      "at": "2026-12-20T08:46:31.489Z",
+      "stage": "DISCOVERED",
+      "message": "Failed run queued at d508be3e"
+    },
+    {
+      "sequence": 3,
+      "at": "2026-12-20T08:46:37.062Z",
+      "stage": "CLAIMED",
+      "message": "Pinned the failed run and its repository revision"
+    },
+    {
+      "sequence": 4,
+      "at": "2026-12-20T08:46:37.275Z",
+      "stage": "REPRODUCING",
+      "message": "Running the trusted sample contract suite on the pinned baseline"
+    },
+    {
+      "sequence": 5,
+      "at": "2026-12-20T08:46:38.553Z",
+      "stage": "DIAGNOSED",
+      "message": "Reproduced one failure in lookup.test.ts"
+    },
+    {
+      "sequence": 6,
+      "at": "2026-12-20T08:46:38.559Z",
+      "stage": "PATCHING",
+      "message": "Requesting a bounded repair from Tirion"
+    },
+    {
+      "sequence": 7,
+      "at": "2026-12-20T08:46:46.128Z",
+      "stage": "VERIFYING",
+      "message": "Checking allowed files and running the regression and full suite"
+    },
+    {
+      "sequence": 10,
+      "at": "2026-12-20T08:48:34.200Z",
+      "stage": "VERIFIED",
+      "message": "Candidate passed the SonarQube gate"
+    },
+    {
+      "sequence": 11,
+      "at": "2026-12-20T08:48:34.329Z",
+      "stage": "PR_PENDING",
+      "message": "Reconciling the deterministic repair branch and draft"
+    },
+    {
+      "sequence": 14,
+      "at": "2026-12-20T08:49:10.405Z",
+      "stage": "RESUMED",
+      "message": "Resuming workflow_checkpoint_dad7584c-d9b0-4c71-958d-2b29dc053094"
+    },
+    {
+      "sequence": 15,
+      "at": "2026-12-20T08:49:10.515Z",
+      "stage": "PR_PENDING",
+      "message": "Reconciling the deterministic repair branch and draft"
+    },
+    {
+      "sequence": 16,
+      "at": "2026-12-20T08:49:11.990Z",
+      "stage": "PR_CREATED",
+      "message": "Draft PR recorded for human review"
+    },
+    {
+      "sequence": 17,
+      "at": "2026-12-20T08:49:12.009Z",
+      "stage": "REPORTED",
+      "message": "Handover recorded \u00b7 verified"
+    }
+  ]
+}

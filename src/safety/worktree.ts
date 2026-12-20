@@ -27,8 +27,9 @@ export async function prepare(cfg: Config, j: Job) {
     await git(cfg.git, 'worktree', 'add', '--detach', '--no-checkout', dir, j.baseSha);
   }
   const names = await git(cfg.git, 'ls-tree', '-r', '--name-only', j.baseSha, '--', 'sample-app');
-  const expected = CASES.flatMap((c) => [pathFor(c), 'sample-app/test/' + c + '.test.ts']).sort();
-  if (names.split('\n').sort().join('\n') !== expected.join('\n'))
+  const expected = new Set(CASES.flatMap((c) => [pathFor(c), 'sample-app/test/' + c + '.test.ts']));
+  const actual = names.split('\n');
+  if (actual.length !== expected.size || actual.some((path) => !expected.has(path)))
     throw Error('Target sample layout differs from the supported contract');
   for (const c of CASES) {
     const p = 'sample-app/test/' + c + '.test.ts';

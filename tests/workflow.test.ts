@@ -61,6 +61,34 @@ test('two processes cannot claim the worker lock', () => {
   s.close();
   rmSync(dir, { recursive: true });
 });
+test('evidence records accept only the supported job IDs and artifact names', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'ng-artifacts-'));
+  const s = new Store({ ...config('fixture'), state: dir, runs: join(dir, 'runs') });
+  t.after(() => {
+    s.close();
+    rmSync(dir, { recursive: true, force: true });
+  });
+  const id = 'ng-aabbcc112233';
+  s.artifact(id, 'test-output_1.log', 'six passing tests');
+  assert.equal(s.read(id, 'test-output_1.log'), 'six passing tests');
+  assert.throws(() => s.artifact('unknown job', 'test.log', ''), /job ID/);
+  for (const name of ['', '.hidden', 'two words', 'a'.repeat(129)]) {
+    assert.throws(() => s.artifact(id, name, ''), /artifact filename/);
+  }
+});
+test('log redaction preserves context around credential fields', () => {
+  assert.equal(
+    redact('user=sample access_token="demo token"; mode=live api-key=sample&next=ok'),
+    'user=sample access_token="[REDACTED]"; mode=live api-key=[REDACTED]&next=ok',
+  );
+  assert.equal(
+    redact('remote=https://sample:example@host.invalid/path next=https://host.invalid/path'),
+    'remote=https://[REDACTED]@host.invalid/path next=https://host.invalid/path',
+  );
+  assert.equal(redact('Authorization: Basic sample-01=='), 'Authorization: Basic [REDACTED]');
+  assert.equal(redact("secret='example value'"), "secret='[REDACTED]'");
+  assert.equal(redact('token=\nstatus=complete'), 'token=\nstatus=complete');
+});
 test('runtime masks credential values and bearer tokens', () => {
   process.env.NIGHTGUARD_TEST_SECRET = 'fake-value-for-tests';
   try {

@@ -1,0 +1,19 @@
+{
+  "recordedAt": "2026-12-20T08:48:57.622437+00:00",
+  "job": "ng-f5d86cec232c",
+  "candidate": "11f247efbaa89d5f40dc7339cdacdf38b02e6734",
+  "exitCode": 137,
+  "observedWorkerOutput": "CRASH DRILL after-draft",
+  "journal": "pending",
+  "stage": "PR_PENDING",
+  "omegaCheckpoint": "workflow_checkpoint_dad7584c-d9b0-4c71-958d-2b29dc053094",
+  "baselineSha256": "6fa1143c799fe65832d7f3786935a0006d5789914e9355dc540fde80c4f3acb2",
+  "pullRequests": [
+    {
+      "headRefOid": "11f247efbaa89d5f40dc7339cdacdf38b02e6734",
+      "isDraft": true,
+      "number": 1,
+      "url": "https://github.com/Shukla011/NightGuard/pull/1"
+    }
+  ]
+}

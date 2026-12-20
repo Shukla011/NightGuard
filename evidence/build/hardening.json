@@ -1,0 +1,17 @@
+{
+  "session_id": "sess_c6d2f43da77a3729",
+  "outcome": {
+    "status": "completed"
+  },
+  "provider": "openai_codex",
+  "effective_model": "gpt-6.3-astra",
+  "exit_code": 0,
+  "started": "2026-12-20T08:51:05.260281+00:00",
+  "finished": "2026-12-20T08:51:41.357100+00:00",
+  "exitCode": 0,
+  "contribution": "Tirion drafted the artifact path validator and the log redaction changes. Codex integrated the validator and revised the credential-field parser.",
+  "generatedSource": {
+    "artifactPath": "import * as path from 'node:path';\n\nexport function artifactPath(root: string, id: string, name: string): string {\n  if (typeof id !== 'string' || !/^ng-[a-f0-9]{12}$/.test(id)) {\n    throw new Error('Invalid job ID: expected ng- followed by 12 lowercase hex characters');\n  }\n  if (typeof name !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(name)) {\n    throw new Error('Invalid artifact filename: expected 1\u2013128 ASCII letters, digits, dots, underscores or hyphens, starting with a letter or digit');\n  }\n  const job = path.resolve(root, id);\n  const file = path.resolve(job, name);\n  if (path.dirname(file) !== job) {\n    throw new Error('Artifact path escapes the job directory');\n  }\n  return file;\n}",
+    "redactLogFields": "export function redactLogFields(text: string): string {\n  const mask = '[REDACTED]';\n  const userinfo = /(\\bhttps?:\\/\\/)[^\\s/@?#<>\"']+@/gi;\n  const authorization = /(\\bauthorization[\"']?[ \\t]*[:=][ \\t]*[\"']?(?:basic|bearer)[ \\t]+)[a-z0-9._~+\\/-]+=*/gi;\n  const assignment = /((?<![\\w-])[\\w-]*(?:token|password|secret|api[_-]?key)[\"']?[ \\t]*[:=][ \\t]*)(\"(?:[^\"\\\\\\r\\n]|\\\\[^\\r\\n])*\"|'(?:[^'\\\\\\r\\n]|\\\\[^\\r\\n])*'|[^\\s,;\"'&<>()\\[\\]{}]+)/gi;\n\n  return text\n    .replace(userinfo, `$1${mask}@`)\n    .replace(authorization, `$1${mask}`)\n    .replace(assignment, (_match, field: string, value: string) => {\n      const quote = value[0] === '\"' || value[0] === \"'\" ? value[0] : '';\n      return field + quote + mask + quote;\n    });\n}"
+  }
+}
